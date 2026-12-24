@@ -1,0 +1,20 @@
+# Snehal - Menu, booking, cancelling, input helpers
+**Files:** `main.c`, `actions.c`, `actions.h`, `util.c`, `util.h`
+
+## What you must explain
+- **`main.c`**: connects, loads the 3 tables, shows the menu (1-7, 0 = exit) in a `do ... while` with a `switch`, and at the end calls `freeAll()` (frees every queue) and `mysql_close`. Also defines the global arrays `trips[]` and `bookings[]`.
+- **The golden rule**: for every change, (1) run the SQL, (2) only if it worked, change the data structure.
+- **`bookSeat`**: trip full -> read name/phone -> `INSERT INTO waitlist` -> `enqueue` -> "waitlist position N". Otherwise: show seat map, read name, phone, seat -> `parseSeat` ("Invalid seat") -> already taken ("Seat already booked") -> `INSERT INTO bookings` -> PNR = `mysql_insert_id` -> add to array and mark the seat.
+- **`cancelBooking`**: binary search the PNR -> `UPDATE ... 'CANCELLED'` -> remove from array, free the seat -> if the waitlist is not empty: `INSERT` a booking for the front passenger, `DELETE` from waitlist, `dequeue`, add the new booking (new PNR) and mark the seat. If a SQL step fails nothing in RAM changes.
+- **`util.c`**: `clearInput` (removes the leftover Enter after `scanf`), `readLine` (text with spaces), `readInt` (number with checking), `compareNoCase`, `onlyDigits` (phone check).
+- Input checks: invalid menu choice, trip not found, empty name, bad phone, invalid seat, PNR not found, full bus.
+
+## Test your part
+Run the whole test table in `README.md` section 6.
+
+## Likely viva questions
+1. Why SQL first and the data structure second?
+2. What does `mysql_insert_id` return?
+3. What happens on cancel when the waitlist is empty? When it is not?
+4. Why `clearInput()` after `scanf`?
+5. Where do you free memory?
